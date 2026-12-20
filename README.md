@@ -525,5 +525,5 @@ Modular (commands / handlers / services / utils)
 ---
 
 <div align="center">
-<sub>© Aegis AI Bot — Documentation generated for internal/project use.</sub>
+<sub>© HanzTenzu!! — Documentation generated for internal/project use.</sub>
 </div>
