@@ -1,117 +1,216 @@
-# Discord AI Bot — 
+<div align="center">
 
-Chatbot Discord berbasis AI. Bot hanya merespons ketika di-mention (`@AI-Bot <pesan>`), menyimpan konteks percakapan per user + per channel, memecah jawaban panjang ke batas 2.000 karakter Discord, dan menangani seluruh kegagalan API dengan pesan yang aman.
+<img width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="120" height="120" rx="28" fill="url(#aegis_grad)"/>
+<path d="M60 22L92 36V58C92 79.5 78.5 95 60 102C41.5 95 28 79.5 28 58V36L60 22Z" stroke="white" stroke-width="4" fill="white" fill-opacity="0.08"/>
+<path d="M60 40L46 58L54 58L52 80L74 54L65 54L68 40Z" fill="white"/>
+<defs>
+<linearGradient id="aegis_grad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6366F1"/>
+<stop offset="1" stop-color="#8B5CF6"/>
+</linearGradient>
+</defs>
+</svg>
 
-- Runtime: Node.js 18+ (LTS 20/22/24)
-- Library: discord.js v14
-- HTTP: axios (OpenAI-compatible chat completions)
-- Module: CommonJS
+# Aegis AI Bot
+
+**An AI-powered Discord chatbot with per-user/per-channel context, safe error handling, and a full moderation & automation toolkit.**
+
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![discord.js](https://img.shields.io/badge/discord.js-v14-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.js.org/)
+[![License](https://img.shields.io/badge/License-MIT-informational?style=for-the-badge)](#)
+[![Module](https://img.shields.io/badge/Module-CommonJS-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](#)
+
+<p>
+  <a href="#-installation">Installation</a> •
+  <a href="#-configuration">Configuration</a> •
+  <a href="#-usage">Usage</a> •
+  <a href="#-features">Features</a> •
+  <a href="#-project-structure">Structure</a> •
+  <a href="#-developer-info">Developer</a>
+</p>
+
+</div>
+
+<br>
 
 ---
 
-## 1. Instalasi
+## 📖 Overview
+
+**Aegis AI Bot** is a Discord chatbot powered by an OpenAI-compatible AI backend. It responds only when mentioned (`@AI-Bot <message>`), keeps isolated conversation context per user **and** channel, automatically splits long replies to fit Discord's 2,000-character limit, and gracefully handles every API failure mode with safe, user-facing messages.
+
+Beyond chat, it ships with a full suite of **moderation and server-automation** slash commands — Anti-Link protection, voice status broadcasting, 24-hour auto-voice sessions, AI-generated role/channel renaming, and role-gated announcements.
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+### 🧠 Smart Context
+Per-user + per-channel memory, 12-message rolling history, 30-minute idle expiry, 500 concurrent context cap.
+
+</td>
+<td width="33%" valign="top">
+
+### 🛡️ Moderation Suite
+Anti-Link detection with kick/ban actions, exempt roles, and persistent JSON-backed configuration.
+
+</td>
+<td width="33%" valign="top">
+
+### 🎙️ Voice Automation
+24-hour auto-voice sessions, live voice channel status updates, and clean disconnect handling.
+
+</td>
+</tr>
+</table>
+
+---
+
+## ✨ Features
+
+| Capability | Description |
+|---|---|
+| 💬 **AI Chat** | Mention-triggered replies with persistent per-user/per-channel conversation context |
+| 📢 **Role-Gated Announcements** | `@AI-Bot #channel <text>` broadcasts to any channel, restricted to a specific role |
+| 🔗 **Anti-Link** | Detects & removes links, with configurable kick/ban enforcement and exempt roles |
+| 🔊 **Voice Status** | Updates a voice channel's live status via Discord's native Voice Channel Status API |
+| 🎧 **Auto Voice** | Bot joins and holds a voice channel for 24 hours, then exits automatically |
+| 🏷️ **AI Re-Role** | Bulk-renames server roles using AI-generated names, with safe sanitization |
+| 🏗️ **AI Server Setup** | Generates missing channels or normalizes existing channel names via AI |
+| 🧵 **Smart Message Splitting** | Fence-aware splitting keeps Markdown and code blocks valid across message boundaries |
+| 🔐 **Credential Redaction** | Tokens, keys, and secrets are never logged or echoed back to Discord |
+
+---
+
+## 🧰 Tech Stack
+
+<div align="center">
+
+| Component | Technology |
+|:---:|:---:|
+| Runtime | Node.js 18+ (LTS 20 / 22 / 24) |
+| Discord Library | discord.js v14 |
+| HTTP Client | axios (OpenAI-compatible chat completions) |
+| Module System | CommonJS |
+
+</div>
+
+---
+
+## 🚀 Installation
 
 ```bash
+git clone https://github.com/elllmarley017-pixel/AegisAI-BOT.git
+cd AegisAI-BOT
 npm install
 ```
 
-Node.js LTS wajib ≥ 18 (`node -v`).
+> Requires Node.js LTS ≥ 18 — verify with `node -v`.
 
-## 2. Konfigurasi `.env`
+---
 
-Salin contoh lalu isi:
+## ⚙️ Configuration
+
+Copy the example environment file and fill it in:
 
 ```bash
 cp .env.example .env
 ```
 
-Hanya ada **6 variabel**. Tidak ada knob tuning lain — seluruh perilaku lain melekat pada kode.
+Only **6 variables** exist — there are no other tuning knobs; all remaining behavior is hardcoded.
 
-| Variabel | Wajib | Keterangan |
-|---|---|---|
-| `DISCORD_TOKEN` | ✅ | Bot token (Developer Portal → Bot → **Reset Token**), format 3 bagian dipisah titik. |
-| `SERVER_ID` | ➖ | ID server/guild target. Dipakai untuk log info guild + presence. |
-| `AI_API_KEY` | ✅ | API key . |
-| `AI_BASE_URL` | ✅ | `https://example.com/v1/chat/completions` (root URL juga diterima, otomatis dinormalisasi). |
-| `AI_MODEL` | ✅ | `deepseek-v4.1-flash-uncensored` |
-| `LOG_LEVEL` | ➖ | `debug` / `info` / `warn` / `error` / `silent`. Default `info`. |
+| Variable | Required | Description |
+|---|:---:|---|
+| `DISCORD_TOKEN` | ✅ | Bot token (Developer Portal → Bot → **Reset Token**), dot-separated 3-part format |
+| `SERVER_ID` | ➖ | Target server/guild ID — used for guild info logging + presence |
+| `AI_API_KEY` | ✅ | API key for the AI backend |
+| `AI_BASE_URL` | ✅ | `https://example.com/v1/chat/completions` (a root URL is also accepted and auto-normalized) |
+| `AI_MODEL` | ✅ | e.g. `deepseek-v4.1-flash-uncensored` |
+| `LOG_LEVEL` | ➖ | `debug` / `info` / `warn` / `error` / `silent` — defaults to `info` |
 
-> `SERVER_ID` saat ini: `1483208326954356906`
+> Current `SERVER_ID`: `1483208326954356906`
 
-Payload yang dikirim ke AI persis tiga field:
+The payload sent to the AI backend contains exactly three fields:
 
 ```json
 {
   "model": "<AI_MODEL>",
-  "messages": [ { "role": "user", "content": "<pesan>" } ],
+  "messages": [ { "role": "user", "content": "<message>" } ],
   "stream": false
 }
 ```
 
-`temperature`, `max_tokens`, dan parameter tuning lain tidak dikirim — nilai default sisi server yang berlaku.
+> `temperature`, `max_tokens`, and other tuning parameters are **not** sent — server-side defaults apply.
 
-## 3. Menjalankan
+---
+
+## 🏃 Running the Bot
 
 ```bash
-npm install           # dependency (lihat catatan Termux di bawah)
-npm run deps          # Termux/Android: pasang dependency ke $HOME/discord-bot-deps
-npm start             # produksi
+npm install           # install dependencies (see Termux note below)
+npm run deps          # Termux/Android: install dependencies into $HOME/discord-bot-deps
+npm start             # production
 npm run dev           # auto-reload (node --watch)
-npm run deploy        # daftarkan ulang slash command manual
-npm run selfcheck     # 23 tes unit offline
-npm run flowcheck     # 17 skenario alur mentionHandler (mock)
-npm run announcecheck # 18 skenario alur announcementHandler (mock)
-npm run featurecheck  # 34 check Anti-Link / Voice Status / Auto Voice / slash router
-npm run structurecheck # 21 check /rerole + /setup (mock)
-npm run aigen         # uji live generator nama AI (tanpa Discord)
-npm run check         # keempatnya
-npm run guilds        # diagnostik: daftar guild + cek SERVER_ID
-npm run rolecheck     # diagnostik: role announcement + permission per channel
-npm run voicecheck    # uji live voice: join → Ready → keluar
+npm run deploy        # manually re-register slash commands
+npm run selfcheck     # 23 offline unit tests
+npm run flowcheck     # 17 mentionHandler flow scenarios (mocked)
+npm run announcecheck # 18 announcementHandler flow scenarios (mocked)
+npm run featurecheck  # 34 checks: Anti-Link / Voice Status / Auto Voice / slash router
+npm run structurecheck# 21 checks: /rerole + /setup (mocked)
+npm run aigen         # live test of the AI name generator (no Discord)
+npm run check         # runs all four check suites above
+npm run guilds        # diagnostic: list guilds + verify SERVER_ID
+npm run rolecheck     # diagnostic: announcement role + per-channel permissions
+npm run voicecheck    # live voice test: join → Ready → leave
 ```
 
-### Catatan dependency (Termux / Android)
+### 📱 Dependency Notes (Termux / Android)
 
-Modul native voice (`davey`, wajib untuk DAVE/E2EE) **tidak bisa di-dlopen dari `/sdcard`**. Karena itu dependency dipasang di `$HOME/discord-bot-deps` dan diarahkan lewat `NODE_PATH` oleh `scripts/launch.js`:
+The native voice module (`davey`, required for DAVE/E2EE) **cannot be `dlopen`'d from `/sdcard`**. Dependencies are therefore installed into `$HOME/discord-bot-deps` and resolved via `NODE_PATH` through `scripts/launch.js`:
 
 ```bash
-npm run deps   # menyalin package.json ke $HOME/discord-bot-deps lalu npm install di sana
+npm run deps   # copies package.json to $HOME/discord-bot-deps and runs npm install there
 ```
 
-Seluruh entry point (`npm start`, `npm run check`, dll) sudah lewat `scripts/launch.js`, jadi tidak perlu setting environment manual. Di VPS/PC biasa, `node_modules` lokal tetap dipakai seperti normal.
+Every entry point (`npm start`, `npm run check`, etc.) already routes through `scripts/launch.js`, so no manual environment setup is needed. On a regular VPS/PC, the local `node_modules` is used normally.
 
-## 4. Setup Discord Developer Portal
+---
 
-1. https://discord.com/developers/applications → **New Application**.
-2. Tab **Bot** → **Reset Token** → salin ke `DISCORD_TOKEN`.
-3. Tab **Bot** → aktifkan **MESSAGE CONTENT INTENT** (wajib; tanpa ini isi pesan tidak terbaca).
-4. Tab **OAuth2 → URL Generator** → scope `bot` → permission:
+## 🔑 Discord Developer Portal Setup
+
+1. Go to the [Discord Developer Portal](https://discord.com/developers/applications) → **New Application**.
+2. **Bot** tab → **Reset Token** → copy into `DISCORD_TOKEN`.
+3. **Bot** tab → enable **MESSAGE CONTENT INTENT** (required — without it, message content cannot be read).
+4. **OAuth2 → URL Generator** → scope `bot` → permissions:
    `View Channels`, `Send Messages`, `Read Message History`, `Embed Links`, `Attach Files`.
-5. Buka URL hasil generate, undang bot ke server.
-6. `npm start` → console menampilkan `Login sebagai <bot>#xxxx` dan `Model AI: …`.
+5. Open the generated URL and invite the bot to your server.
+6. Run `npm start` → console will print `Logged in as <bot>#xxxx` and `AI Model: …`.
 
-## 5. Cara Pakai
+---
+
+## 💬 Usage
 
 ```
-@AI-Bot Halo, siapa kamu?
-@AI-Bot Jelaskan JavaScript      ← melanjutkan konteks percakapan sebelumnya
-@AI-Bot reset                    ← menghapus konteks user+channel ini
+@AI-Bot Hello, who are you?
+@AI-Bot Explain JavaScript        ← continues the previous conversation context
+@AI-Bot reset                     ← clears context for this user+channel
 ```
 
-- Mention tanpa isi pesan → diabaikan.
-- Bot tidak pernah membalas bot lain (termasuk dirinya sendiri) → tidak ada infinite loop.
-- Reply-ping ke bot **tidak** memicu respons; harus mention langsung di isi pesan.
-- Bisa dipakai di DM (mention `@AI-Bot` tetap diperlukan).
+- A mention with no message content is ignored.
+- The bot never replies to other bots (including itself) — no infinite loops.
+- A reply-ping to the bot does **not** trigger a response; it must be mentioned directly in the message body.
+- Works in DMs as well (mentioning `@AI-Bot` is still required).
 
-### Role-Based Announcement
+### 📢 Role-Based Announcement
 
 ```
 @AI-Bot #channel <text>
 ```
 
-Hanya untuk pemegang role **`1483208995031355543`** (saat ini: `HXD Only`). Tanpa role itu → `❌ Akses ditolak.`
+Restricted to holders of role **`1483208995031355543`** (currently: `HXD Only`). Without this role → `❌ Access denied.`
 
-Pesan yang dikirim ke channel tujuan:
+Message sent to the target channel:
 
 ```
 # ANNOUNCEMENT 📢
@@ -123,241 +222,259 @@ From: <@&1483208995031355543>
 @everyone
 ```
 
-- `allowedMentions` diset eksplisit: `parse: ['everyone']`, `roles: ['1483208995031355543']`, `users: []` → `@everyone` **benar-benar** terkirim, mention user/role lain di dalam `<text>` tidak ikut ter-ping.
-- Bot wajib punya **View Channel**, **Send Messages**, dan **Mention Everyone** di channel tujuan; kalau kurang, bot menyebut permission mana yang hilang dan tidak mengirim apa pun.
-- Validasi sebelum kirim: role, teks tidak kosong (maks 1939 karakter — sisa kuota setelah template), channel ada, channel satu server, channel teks, permission bot.
-- Perintah ini ditangani **sebelum** handler AI → teks announcement tidak pernah dikirim ke model.
-- Balasan konfirmasi (`✅ Announcement terkirim ke #channel`) dikirim di channel asal perintah.
+- `allowedMentions` is explicitly set: `parse: ['everyone']`, `roles: ['1483208995031355543']`, `users: []` → `@everyone` is **actually** delivered, while any user/role mentions inside `<text>` are not pinged.
+- The bot must have **View Channel**, **Send Messages**, and **Mention Everyone** in the target channel; if missing, the bot names the missing permission and sends nothing.
+- Pre-send validation: role check, non-empty text (max 1,939 characters — remaining quota after the template), channel exists, channel is in the same guild, channel is text-based, bot permissions.
+- This command is handled **before** the AI handler — announcement text is never sent to the model.
+- A confirmation reply (`✅ Announcement sent to #channel`) is posted in the originating channel.
 
-### Anti-Link
+### 🔗 Anti-Link
 
 ```
 /antilink channel:#general state:on action:kick exempt_role:@Moderator
 ```
 
-| Opsi | Wajib | Keterangan |
-|---|---|---|
-| `channel` | ✅ | Channel yang dipantau |
+| Option | Required | Description |
+|---|:---:|---|
+| `channel` | ✅ | Channel to monitor |
 | `state` | ✅ | `on` / `off` |
-| `action` | ➖ | `none` (default) · `kick` · `ban` — aksi moderasi untuk pelanggar |
-| `exempt_role` | ➖ | Role yang dikecualikan, ditambahkan ke daftar guild |
+| `action` | ➖ | `none` (default) · `kick` · `ban` — moderation action for violators |
+| `exempt_role` | ➖ | Role to exempt, added to the guild's exempt list |
 
-- Hanya **Administrator** / **Manage Server** (default permission + validasi ulang di handler).
-- Pesan berisi link di channel aktif → **dihapus**, lalu aksi moderasi dijalankan sesuai konfigurasi guild.
-- Deteksi: `http(s)://`, `www.`, invite `discord.gg`/`discord.com/invite`, dan domain polos (`example.com/path`). Angka desimal & versi (`1.500.000`, `v1.2.3`) tidak dianggap link.
-- Bebas dari Anti-Link: Administrator, Manage Server, Manage Messages, dan role di `exempt_role`.
-- Konfigurasi **persisten** di `data/antilink.json` (tulis atomik tmp+rename, file rusak dipindah ke `.corrupt`) → aman saat restart.
-- Bot butuh **Manage Messages** (hapus), **Kick Members** / **Ban Members** (aksi), dan role bot harus lebih tinggi dari target.
+- Restricted to **Administrator** / **Manage Server** (default permission + re-validated in the handler).
+- Messages containing links in a monitored channel are **deleted**, then the configured moderation action is applied.
+- Detection covers: `http(s)://`, `www.`, invite links (`discord.gg`/`discord.com/invite`), and plain domains (`example.com/path`). Decimal numbers and version strings (`1.500.000`, `v1.2.3`) are not treated as links.
+- Exempt from Anti-Link: Administrator, Manage Server, Manage Messages, and any role in `exempt_role`.
+- Configuration is **persisted** in `data/antilink.json` (atomic write via tmp+rename; a corrupted file is moved to `.corrupt`) — safe across restarts.
+- The bot needs **Manage Messages** (to delete), **Kick Members** / **Ban Members** (for actions), and its role must be positioned above the target's.
 
-### Voice Status
+### 🔊 Voice Status
 
 ```
-/voicestatus channel:🔊-lobby text:Mabar malam ini jam 21:00
+/voicestatus channel:🔊-lobby text:Game night at 9 PM
 ```
 
-- Memakai endpoint **Voice Channel Status** (`PUT /channels/{id}/voice-status`) — bukan mengganti nama channel.
-- Syarat: voice channel **berisi minimal 1 pengguna**. Bila kosong → embed `⚠️ Status belum dapat diperbarui` dan tidak ada request ke Discord.
-- Teks maksimum 500 karakter; kosong ditolak.
-- Izin: Administrator / Manage Channels / Manage Guild / Set Voice Channel Status.
-- Error 403 → pesan izin, 429 → pesan rate limit, 404 → channel tidak dapat diakses.
+- Uses Discord's native **Voice Channel Status** endpoint (`PUT /channels/{id}/voice-status`) — it does not rename the channel.
+- Requirement: the voice channel must contain **at least 1 user**. If empty → an `⚠️ Status could not be updated` embed is shown and no request is sent to Discord.
+- Text is capped at 500 characters; empty text is rejected.
+- Permissions: Administrator / Manage Channels / Manage Guild / Set Voice Channel Status.
+- Error handling: `403` → permission message, `429` → rate-limit message, `404` → channel inaccessible.
 
-### Auto Voice
+### 🎧 Auto Voice
 
 ```
 /onvoice channel:🔊-lobby
 ```
 
-- Bot bergabung dan bertahan **24 jam** (timer internal), lalu keluar otomatis + notifikasi.
-- **Tidak ada reconnect otomatis**: bila terputus/dikeluarkan, koneksi di-destroy dan sesi dianggap selesai.
-- Notifikasi embed dikirim saat berhasil bergabung (channel asal perintah) dan saat terputus; notice terputus auto-delete 15 detik.
-- `connection.on('error')` selalu terpasang → error voice tidak pernah jadi uncaught event yang mematikan proses.
-- Izin: Administrator / Manage Channels / Manage Guild / Move Members; bot butuh **View Channel**, **Connect**, **Speak** di channel tujuan.
+- The bot joins and stays connected for **24 hours** (internal timer), then automatically leaves and notifies.
+- **No automatic reconnect**: if disconnected or removed, the connection is destroyed and the session is considered complete.
+- An embed notification is sent on successful join (in the originating channel) and on disconnect; the disconnect notice auto-deletes after 15 seconds.
+- `connection.on('error')` is always attached — voice errors never become an uncaught event that crashes the process.
+- Permissions: Administrator / Manage Channels / Manage Guild / Move Members; the bot needs **View Channel**, **Connect**, **Speak** in the target channel.
 
-### /rerole
+### 🏷️ /rerole
 
 ```
 /rerole type:gamer emoji:on all:true
 /rerole type:elegant emoji:off role:@Member
 ```
 
-| Opsi | Wajib | Keterangan |
-|---|---|---|
+| Option | Required | Description |
+|---|:---:|---|
 | `type` | ✅ | `elegant` · `gamer` · `coding` |
 | `emoji` | ✅ | `on` / `off` |
-| `role` | ➖ | Role tertentu yang diubah |
-| `all` | ➖ | `true` = seluruh role yang bisa diedit bot |
+| `role` | ➖ | A specific role to rename |
+| `all` | ➖ | `true` = every role editable by the bot |
 
-- Izin: **Manage Roles** / Administrator; bot wajib punya **Manage Roles**.
-- Tidak pernah membuat role baru — hanya `role.setName()`.
-- Dilewati otomatis: `@everyone`, role terkelola (bot/integrasi), dan role yang posisinya **di atas** role bot.
-- Nama sepenuhnya dari AI (JSON `{"roles":[{"id","name"}]}`), lalu disanitasi: maks 100 karakter, tanpa newline, `everyone`/`here` ditolak, duplikat diberi akhiran angka.
-- Progress embed tiap ±2,5 detik; hasil akhir: berhasil / dilewati / gagal beserta daftar perubahan.
-- Batas 60 role per eksekusi; jeda 250 ms antar `setName`; 429 di-retry dengan `Retry-After`.
+- Permissions: **Manage Roles** / Administrator; the bot needs **Manage Roles**.
+- Never creates new roles — only calls `role.setName()`.
+- Automatically skipped: `@everyone`, managed roles (bot/integration), and roles positioned **above** the bot's own role.
+- Names are fully AI-generated (JSON `{"roles":[{"id","name"}]}`), then sanitized: max 100 characters, no newlines, `everyone`/`here` rejected, duplicates get a numeric suffix.
+- Progress embed updates roughly every 2.5 seconds; final result lists succeeded / skipped / failed changes.
+- Limits: 60 roles per execution; 250ms delay between `setName` calls; `429` responses are retried using `Retry-After`.
 
-### /setup
+### 🏗️ /setup
 
 ```
 /setup option:new type:gamer emoji:on
 /setup option:all type:elegant emoji:off
 ```
 
-| Opsi | Wajib | Keterangan |
-|---|---|---|
-| `option` | ✅ | `new` = tambah channel yang kurang · `all` = rapikan nama channel |
+| Option | Required | Description |
+|---|:---:|---|
+| `option` | ✅ | `new` = add missing channels · `all` = normalize existing channel names |
 | `type` | ✅ | `elegant` · `gamer` · `coding` |
 | `emoji` | ✅ | `on` / `off` |
 
-**Format nama (berlaku untuk `option:new` dan `option:all`)**
+**Naming format (applies to both `option:new` and `option:all`)**
 
-| `emoji` | Hasil |
+| `emoji` | Result |
 |---|---|
-| `on` | `📢┃announcements` — emoji + pemisah `┃` (U+2503) + nama polos |
-| `off` | `announcements` — tanpa emoji, tanpa pemisah |
+| `on` | `📢┃announcements` — emoji + `┃` separator (U+2503) + plain name |
+| `off` | `announcements` — no emoji, no separator |
 
-- AI mengembalikan `name` (polos, tanpa emoji) dan `emoji` (satu emoji sesuai fungsi channel) sebagai field terpisah; bot yang merakit `<emoji>┃<nama>` — jadi pemisah selalu konsisten, tidak bergantung pada kepatuhan model.
-- Bila `emoji:on` tapi AI tidak menyertakan emoji, bot memakai cadangan per tipe: text 💬 · voice 🔊 · category 📁 · forum 🗂️ · announcement 📢.
-- Bila `emoji:off`, emoji apa pun yang ikut tertulis di `name` dari AI dibuang.
-- Panjang total dijaga ≤ 100 karakter (nama dipotong dulu, emoji + `┃` tetap utuh).
+- The AI returns `name` (plain, no emoji) and `emoji` (one emoji matching the channel's function) as separate fields; the bot assembles `<emoji>┃<name>` itself — so the separator is always consistent, independent of model compliance.
+- If `emoji:on` but the AI omits an emoji, a per-type fallback is used: text 💬 · voice 🔊 · category 📁 · forum 🗂️ · announcement 📢.
+- If `emoji:off`, any emoji the AI includes in `name` is stripped out.
+- Total length is kept ≤ 100 characters (the name is truncated first; the emoji + `┃` are always preserved intact).
 
 **option:new**
-- AI menerima daftar channel + kategori yang ada, jumlah anggota & role → mengembalikan `{name, emoji, type, category, topic}` (maks 8, dipotong ke 10 di bot).
-- Dedupe dua lapis: nama identik **dan** fungsi sama (nama yang saling memuat, mis. `rules` vs `rules-info`) → dilewati.
-- Kategori dibuat lebih dulu, lalu channel masuk ke parent-nya. `topic` hanya dipasang di channel teks/announcement/forum.
-- Tipe yang didukung: `text`, `voice`, `category`, `forum`, `announcement`.
+- The AI receives the existing channel/category list, member count, and roles → returns `{name, emoji, type, category, topic}` (max 8, capped to 10 by the bot).
+- Two-layer deduplication: identical name **and** matching function (names that contain one another, e.g. `rules` vs `rules-info`) are skipped.
+- Categories are created first, then channels are placed under their parent. `topic` is only applied to text/announcement/forum channels.
+- Supported types: `text`, `voice`, `category`, `forum`, `announcement`.
 
 **option:all**
-- Hanya `channel.setName()` pada channel non-kategori. Kategori, role, dan pengaturan server **tidak disentuh**; tidak ada channel baru.
-- Nama dinormalisasi sesuai tipe: channel teks → lowercase + `-`, voice/forum → boleh spasi & huruf besar.
+- Only calls `channel.setName()` on non-category channels. Categories, roles, and server settings are **untouched**; no new channels are created.
+- Names are normalized by type: text channels → lowercase + `-`; voice/forum channels → spaces and uppercase letters allowed.
 
-Keduanya: izin **Manage Channels** / **Manage Server** / Administrator, bot wajib **Manage Channels**; jeda 250 ms antar operasi; 429 di-retry otomatis; respons 403/404 dicatat di kolom *Gagal* pada embed hasil.
+Both subcommands require **Manage Channels** / **Manage Server** / Administrator permission, and the bot needs **Manage Channels**; there's a 250ms delay between operations, `429` responses are retried automatically, and `403`/`404` responses are logged in the result embed's *Failed* column.
 
-## 6. Perilaku Teknis
+---
 
-**Konteks** (`src/services/contextStore.js`)
-- Kunci `userId:channelId` → percakapan tidak pernah tercampur antar user/channel.
-- Disimpan sebagai pasangan `user`/`assistant`, selalu dimulai dari role `user`.
-- Riwayat yang dikirim balik sebagai konteks: 12 pesan terakhir (6 pasangan).
-- Konteks idle 30 menit dianggap selesai dan dibuang; sweeper berjalan tiap 5 menit.
-- Maksimum 500 konteks aktif bersamaan; yang terlama di-evict lebih dulu.
-- Konteks hanya disimpan bila request AI sukses (tidak ada riwayat setengah jadi).
+## 🔬 Technical Behavior
 
-**Respons** (`src/handlers/mentionHandler.js`, `src/utils/messageSplitter.js`)
-- Placeholder `Thinking...` dikirim sebagai *reply* ke pesan user, lalu **diedit** menjadi chunk pertama → satu pesan, tanpa spam.
-- Respons > 2.000 karakter dipecah pada batas paragraf → baris → spasi. Blok kode yang terpotong **ditutup lalu dibuka ulang** dengan bahasa yang sama, jadi Markdown tetap valid di setiap pesan.
-- Format Markdown Discord dipertahankan; respons kosong tidak pernah dikirim.
-- Output disanitasi: `@everyone` / `@here` / `<@id>` / `<@&id>` dinetralkan dengan zero-width space, plus `allowedMentions: { parse: [] }` di setiap kiriman (dua lapis).
+### Context Management
+<sub>`src/services/contextStore.js`</sub>
 
-**Rate limit & validasi** (`src/utils/rateLimiter.js`)
-- Sliding window per user: 6 permintaan per 60 detik — balasan berisi sisa detik tunggu.
-- Input dicek: mention kosong, kepanjangan (batas pesan Discord 2.000 karakter), izin channel, tipe channel.
+- Keyed by `userId:channelId` — conversations never mix across users or channels.
+- Stored as `user`/`assistant` pairs, always starting from the `user` role.
+- History returned as context: the last 12 messages (6 pairs).
+- A context idle for 30 minutes is considered finished and discarded; a sweeper runs every 5 minutes.
+- Maximum of 500 concurrent active contexts; the oldest is evicted first.
+- Context is only saved when the AI request succeeds (no half-finished history is ever stored).
 
-## 7. Penanganan Error
+### Response Handling
+<sub>`src/handlers/mentionHandler.js`, `src/utils/messageSplitter.js`</sub>
 
-| Kondisi | Kode internal | Pesan ke pengguna |
+- A `Thinking...` placeholder is sent as a *reply* to the user's message, then **edited** into the first chunk → a single message, no spam.
+- Responses over 2,000 characters are split at paragraph → line → space boundaries. A code block that gets cut is **closed and reopened** with the same language, so Markdown stays valid in every message.
+- Discord Markdown formatting is preserved; empty responses are never sent.
+- Output is sanitized: `@everyone` / `@here` / `<@id>` / `<@&id>` are neutralized with a zero-width space, plus `allowedMentions: { parse: [] }` on every send (double-layered protection).
+
+### Rate Limiting & Validation
+<sub>`src/utils/rateLimiter.js`</sub>
+
+- Sliding window per user: 6 requests per 60 seconds — the reply states the remaining wait time in seconds.
+- Input checks: empty mention, message too long (Discord's 2,000-character limit), channel permissions, channel type.
+
+---
+
+## 🧯 Error Handling
+
+| Condition | Internal Code | User-Facing Message |
 |---|---|---|
-| API key salah/ditolak (401/403) | `AUTH_FAILED` | `API key AI ditolak (HTTP 401). Periksa AI_API_KEY di .env.` |
-| Timeout | `TIMEOUT` | `Permintaan ke API AI timeout. Coba lagi sebentar.` |
-| Server API down (5xx) | `SERVER_ERROR` | `Server API AI sedang tidak tersedia (HTTP 503)…` |
-| Rate limit API (429) | `RATE_LIMITED` | `Rate limit API AI tercapai (HTTP 429). Coba lagi dalam ~Ns.` |
-| Respons kosong | `EMPTY_RESPONSE` | `AI mengembalikan respons kosong.` |
-| Struktur/JSON rusak | `INVALID_RESPONSE` | `Respons API AI tidak valid (bukan objek JSON).` |
-| Endpoint/model salah (404) | `NOT_FOUND` | `Endpoint atau model AI tidak ditemukan…` |
-| Jaringan mati | `NETWORK` | `Tidak dapat terhubung ke server API AI…` |
-| Bot tanpa izin kirim (50013) | — | `Bot tidak punya izin mengirim pesan di channel ini.` |
-| Pesan asli dihapus (10008) | — | hanya di-log, tidak ada balasan |
-| Koneksi Discord putus | — | log `shard N terputus`, reconnect otomatis |
-| Token dicabut | — | log + exit kode 1 |
+| Invalid/rejected API key (401/403) | `AUTH_FAILED` | `AI API key rejected (HTTP 401). Check AI_API_KEY in .env.` |
+| Timeout | `TIMEOUT` | `Request to the AI API timed out. Try again shortly.` |
+| API server down (5xx) | `SERVER_ERROR` | `The AI API server is currently unavailable (HTTP 503)…` |
+| API rate limited (429) | `RATE_LIMITED` | `AI API rate limit reached (HTTP 429). Try again in ~Ns.` |
+| Empty response | `EMPTY_RESPONSE` | `The AI returned an empty response.` |
+| Broken structure/JSON | `INVALID_RESPONSE` | `Invalid AI API response (not a JSON object).` |
+| Wrong endpoint/model (404) | `NOT_FOUND` | `AI endpoint or model not found…` |
+| Network down | `NETWORK` | `Unable to connect to the AI API server…` |
+| Bot lacks send permission (50013) | — | `The bot does not have permission to send messages in this channel.` |
+| Original message deleted (10008) | — | logged only, no reply sent |
+| Discord connection dropped | — | logs `shard N disconnected`, auto-reconnects |
+| Token revoked | — | logs + exits with code 1 |
 
-Setiap panggilan AI adalah satu request (tanpa retry otomatis); kegagalan langsung dipetakan ke pesan di atas.
+> Every AI call is a single request (no automatic retry); failures are mapped directly to the messages above.
 
-## 8. Keamanan
+---
 
-- Seluruh kredensial hanya di `.env`; `.env` masuk `.gitignore`.
-- Logger meredaksi otomatis: token, API key, header `Authorization`, pola `cai_*`, dan field bernama `*token*/*key*/*secret*/*password*`.
-- API key tidak pernah masuk `Error.message`, log, atau pesan Discord — hanya `detail` internal (dipotong 300 karakter) yang tetap diredaksi.
-- Validasi startup menolak token berbentuk Snowflake ID (Client ID) sebelum bot mencoba login.
-- `uncaughtException` / `unhandledRejection` di-log; shutdown SIGINT/SIGTERM menutup koneksi dengan rapi.
+## 🔐 Security
 
-## 9. Struktur Proyek
+- All credentials live only in `.env`; `.env` is included in `.gitignore`.
+- The logger automatically redacts: tokens, API keys, the `Authorization` header, the `cai_*` pattern, and any field named `*token*/*key*/*secret*/*password*`.
+- The API key is never exposed in `Error.message`, logs, or Discord messages — only an internal `detail` field (truncated to 300 characters) is used, and it remains redacted.
+- Startup validation rejects a token that looks like a Snowflake ID (Client ID) before the bot attempts to log in.
+- `uncaughtException` / `unhandledRejection` are logged; SIGINT/SIGTERM shutdown closes connections cleanly.
+
+---
+
+## 📁 Project Structure
 
 ```
 discord-ai-bot/
 ├── src/
 │   ├── commands/
-│   │   ├── antilink.js         # /antilink
-│   │   ├── voicestatus.js      # /voicestatus
-│   │   ├── onvoice.js          # /onvoice
-│   │   ├── rerole.js           # /rerole
-│   │   └── setup.js            # /setup
+│   │   ├── antilink.js          # /antilink
+│   │   ├── voicestatus.js       # /voicestatus
+│   │   ├── onvoice.js           # /onvoice
+│   │   ├── rerole.js            # /rerole
+│   │   └── setup.js             # /setup
 │   ├── handlers/
-│   │   ├── mentionHandler.js      # validasi mention, rate limit, alur respons AI
-│   │   ├── announcementHandler.js # perintah `@bot #channel <text>` + cek role
-│   │   ├── antiLinkHandler.js     # hook messageCreate: hapus link + aksi moderasi
-│   │   └── slashCommandHandler.js # loader + router interactionCreate
+│   │   ├── mentionHandler.js       # mention validation, rate limiting, AI response flow
+│   │   ├── announcementHandler.js  # `@bot #channel <text>` command + role check
+│   │   ├── antiLinkHandler.js      # messageCreate hook: link removal + moderation action
+│   │   └── slashCommandHandler.js  # loader + interactionCreate router
 │   ├── services/
-│   │   ├── aiService.js        # klien  + mapping error
-│   │   ├── contextStore.js     # riwayat per user+channel, TTL, eviction
-│   │   ├── antiLinkStore.js    # konfigurasi Anti-Link persisten (JSON)
-│   │   ├── voiceManager.js     # sesi voice 24 jam, tanpa auto-reconnect
-│   │   └── aiNameGenerator.js  # prompt + sanitasi nama role/channel dari AI
+│   │   ├── aiService.js         # AI client + error mapping
+│   │   ├── contextStore.js      # per user+channel history, TTL, eviction
+│   │   ├── antiLinkStore.js     # persistent Anti-Link configuration (JSON)
+│   │   ├── voiceManager.js      # 24-hour voice sessions, no auto-reconnect
+│   │   └── aiNameGenerator.js   # prompt + sanitization for AI-generated role/channel names
 │   ├── utils/
-│   │   ├── messageSplitter.js  # pemecah 2000 char, fence-aware
-│   │   ├── rateLimiter.js      # sliding window per user
-│   │   ├── mention.js          # hasMention / stripMention / SAFE_MENTIONS
-│   │   ├── sanitize.js         # netralisasi mention/karakter kontrol
-│   │   ├── embeds.js           # ok/error/info/warn embed
-│   │   ├── aiJson.js           # ekstraksi JSON dari balasan AI
-│   │   ├── retry.js            # retry 429 + Retry-After
-│   │   └── logger.js           # log + redaksi kredensial
-│   └── index.js                # config, client, event, shutdown
+│   │   ├── messageSplitter.js   # 2000-char splitter, fence-aware
+│   │   ├── rateLimiter.js       # sliding window per user
+│   │   ├── mention.js           # hasMention / stripMention / SAFE_MENTIONS
+│   │   ├── sanitize.js          # mention/control-character neutralization
+│   │   ├── embeds.js            # ok/error/info/warn embed builders
+│   │   ├── aiJson.js            # JSON extraction from AI replies
+│   │   ├── retry.js             # 429 + Retry-After retry logic
+│   │   └── logger.js            # logging + credential redaction
+│   └── index.js                 # config, client, events, shutdown
 ├── data/
-│   └── antilink.json           # konfigurasi Anti-Link (runtime, tidak di-commit)
+│   └── antilink.json            # Anti-Link configuration (runtime, not committed)
 ├── scripts/
-│   ├── launch.js               # bootstrap NODE_PATH + entry point
-│   ├── installDeps.js          # npm run deps (Termux)
-│   ├── deployCommands.js       # npm run deploy
-│   ├── selfcheck.js            # 23 tes unit offline
-│   ├── flowCheck.js            # 17 skenario alur mentionHandler (mock)
-│   ├── announceCheck.js        # 18 skenario alur announcementHandler (mock)
-│   ├── featureCheck.js         # 34 check fitur baru (mock)
-│   ├── structureCheck.js       # 21 check /rerole + /setup (mock)
-│   ├── aiGenTest.js            # uji live generator nama AI
-│   ├── voicecheck.js           # uji live voice
-│   ├── guilds.js               # diagnostik guild + cek SERVER_ID
-│   └── rolecheck.js            # diagnostik role announcement + permission channel
-├── .env                        # kredensial (tidak di-commit)
+│   ├── launch.js                # NODE_PATH bootstrap + entry point
+│   ├── installDeps.js           # npm run deps (Termux)
+│   ├── deployCommands.js        # npm run deploy
+│   ├── selfcheck.js             # 23 offline unit tests
+│   ├── flowCheck.js             # 17 mentionHandler flow scenarios (mocked)
+│   ├── announceCheck.js         # 18 announcementHandler flow scenarios (mocked)
+│   ├── featureCheck.js          # 34 feature checks (mocked)
+│   ├── structureCheck.js        # 21 checks for /rerole + /setup (mocked)
+│   ├── aiGenTest.js             # live AI name-generator test
+│   ├── voicecheck.js            # live voice test
+│   ├── guilds.js                # guild diagnostics + SERVER_ID check
+│   └── rolecheck.js             # announcement role + channel permission diagnostics
+├── .env                         # credentials (not committed)
 ├── .env.example
 ├── .gitignore
 ├── package.json
 └── README.md
 ```
 
-## 10. Troubleshooting
+---
 
-| Gejala | Penyebab & solusi |
+## 🩺 Troubleshooting
+
+| Symptom | Cause & Solution |
 |---|---|
-| `DISCORD_TOKEN berisi Snowflake ID (Client ID)` | Yang dipasang adalah Application/Client ID, bukan token. Developer Portal → Bot → Reset Token. |
-| `An invalid token was provided` | Token sudah di-reset / tersalin sebagian. Generate ulang dan tempel utuh. |
-| Bot online tapi diam saat di-mention | **MESSAGE CONTENT INTENT** belum aktif, atau channel tidak memberi `View Channels` + `Send Messages` + `Read Message History`. |
-| `Konfigurasi tidak valid: AI_BASE_URL…` | Harus `http(s)://…` — format salah akan ditolak sebelum login. |
-| `API key AI ditolak (HTTP 401)` | `AI_API_KEY` salah/kadaluarsa. Cek juga kuota akun . |
-| `Rate limit API AI tercapai (HTTP 429)` | Kuota sisi  habis. Tunggu sesuai angka di pesan, lalu kirim ulang. |
-| Konteks terasa "lupa" | Riwayat > 12 pesan, atau idle > 30 menit. Kirim ulang konteks yang relevan. |
-| `/antilink` → `❌ Akses ditolak` | Butuh Administrator / Manage Server. |
-| Link tidak terhapus | Channel belum `on`, atau pengirim punya Manage Messages / role exempt, atau bot tidak punya **Manage Messages**. |
-| Kick/Ban tidak jalan | Posisi role bot harus **di atas** target; bot butuh Kick/Ban Members. |
-| `/onvoice` → `Gagal tersambung` / close code 4017 | Server memakai voice gateway DAVE (v8). Butuh `@discordjs/voice` ≥ 0.19 + `davey`. Di Termux jalankan `npm run deps` (davey tidak bisa dlopen dari `/sdcard`). |
-| Voice join lalu langsung keluar | Bot terputus/dikeluarkan; memang tidak ada reconnect otomatis — jalankan `/onvoice` lagi. |
-| `/rerole` gagal di sebagian role | Posisi role bot harus di atas role target; role terkelola (bot/integrasi) tidak bisa diubah. |
-| `/rerole` / `/setup` → `AI tidak mengembalikan JSON yang valid` | Model membalas di luar format; ulangi perintah. Prompt memaksa JSON-only, tapi model bisa meleset sesekali. |
-| `/setup new` tidak membuat apa pun | Semua rekomendasi AI terdeteksi duplikat, atau `option` bukan `new`. Cek embed *Dilewati*. |
-| `/voicestatus` → belum dapat diperbarui | Voice channel kosong. Harus ada minimal 1 pengguna. |
-| `SERVER_ID … tidak ditemukan di cache guild` | Bot belum diundang ke server itu, atau ID salah. Jalankan `npm run guilds`. |
-| Announcement → `❌ Akses ditolak` | Pengguna tidak punya role `1483208995031355543`. Cek `npm run rolecheck`. |
-| Announcement → `❌ Bot tidak punya permission…` | Beri bot `View Channel` + `Send Messages` + `Mention Everyone` di channel tujuan. |
-| Announcement terkirim tapi tanpa ping | Bot butuh `Mention Everyone` **di channel itu** (bukan hanya di guild). |
+| `DISCORD_TOKEN contains a Snowflake ID (Client ID)` | You've set the Application/Client ID instead of a token. Developer Portal → Bot → Reset Token. |
+| `An invalid token was provided` | Token was regenerated or copied incompletely. Generate a new one and paste it in full. |
+| Bot is online but silent when mentioned | **MESSAGE CONTENT INTENT** isn't enabled, or the channel lacks `View Channels` + `Send Messages` + `Read Message History`. |
+| `Invalid configuration: AI_BASE_URL…` | Must start with `http(s)://` — an incorrect format is rejected before login. |
+| `AI API key rejected (HTTP 401)` | `AI_API_KEY` is wrong or expired. Also check your account quota. |
+| `AI API rate limit reached (HTTP 429)` | Provider-side quota exhausted. Wait for the stated time, then resend. |
+| Context seems to "forget" | History exceeds 12 messages, or idle time exceeded 30 minutes. Resend the relevant context. |
+| `/antilink` → `❌ Access denied` | Requires Administrator / Manage Server. |
+| Links aren't being removed | Channel isn't set to `on`, the sender has Manage Messages / an exempt role, or the bot lacks **Manage Messages**. |
+| Kick/Ban isn't working | The bot's role must be positioned **above** the target; the bot needs Kick/Ban Members. |
+| `/onvoice` → `Failed to connect` / close code 4017 | The server uses DAVE voice gateway (v8). Requires `@discordjs/voice` ≥ 0.19 + `davey`. On Termux, run `npm run deps` (davey can't be dlopen'd from `/sdcard`). |
+| Voice joins then immediately leaves | Bot was disconnected/removed; there is no auto-reconnect by design — run `/onvoice` again. |
+| `/rerole` fails on some roles | The bot's role must be above the target role; managed roles (bot/integration) cannot be edited. |
+| `/rerole` / `/setup` → `AI did not return valid JSON` | The model replied outside the expected format; retry the command. The prompt enforces JSON-only output, but the model can occasionally deviate. |
+| `/setup new` creates nothing | All AI suggestions were detected as duplicates, or `option` isn't `new`. Check the *Skipped* embed. |
+| `/voicestatus` → status not updated | The voice channel is empty. It must have at least 1 member. |
+| `SERVER_ID … not found in guild cache` | The bot hasn't been invited to that server, or the ID is wrong. Run `npm run guilds`. |
+| Announcement → `❌ Access denied` | The user doesn't have role `1483208995031355543`. Check with `npm run rolecheck`. |
+| Announcement → `❌ Bot lacks permission…` | Grant the bot `View Channel` + `Send Messages` + `Mention Everyone` in the target channel. |
+| Announcement sent without a ping | The bot needs `Mention Everyone` **in that specific channel** (not just at the guild level). |
 
-## 11. Dependensi
+---
+
+## 📦 Dependencies
 
 ```json
 {
@@ -366,3 +483,47 @@ discord-ai-bot/
   "dotenv": "^16.4.5"
 }
 ```
+
+---
+
+## 👨‍💻 Developer Info
+
+<div align="center">
+
+<table>
+<tr>
+<td align="center" width="200">
+
+**Runtime**
+<br>
+Node.js 18+
+
+</td>
+<td align="center" width="200">
+
+**Architecture**
+<br>
+Modular (commands / handlers / services / utils)
+
+</td>
+<td align="center" width="200">
+
+**Testing**
+<br>
+143 total offline/mocked checks across 5 suites
+
+</td>
+</tr>
+</table>
+
+<br>
+
+<sub>Built with discord.js v14 · axios · dotenv</sub>
+
+</div>
+
+---
+
+<div align="center">
+<sub>© Aegis AI Bot — Documentation generated for internal/project use.</sub>
+</div>
