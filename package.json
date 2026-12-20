@@ -1,0 +1,34 @@
+{
+  "name": "discord-ai-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Discord AI chatbot — mention-based replies backed by Cent-AI (OpenAI-compatible chat completions).",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node scripts/launch.js src/index.js",
+    "dev": "node --watch scripts/launch.js src/index.js",
+    "deps": "node scripts/installDeps.js",
+    "selfcheck": "node scripts/launch.js scripts/selfcheck.js",
+    "flowcheck": "node scripts/launch.js scripts/flowCheck.js",
+    "announcecheck": "node scripts/launch.js scripts/announceCheck.js",
+    "featurecheck": "node scripts/launch.js scripts/featureCheck.js",
+    "voicecheck": "node scripts/launch.js scripts/voicecheck.js",
+    "check": "node scripts/launch.js scripts/selfcheck.js && node scripts/launch.js scripts/flowCheck.js && node scripts/launch.js scripts/announceCheck.js && node scripts/launch.js scripts/featureCheck.js && node scripts/launch.js scripts/structureCheck.js",
+    "deploy": "node scripts/launch.js scripts/deployCommands.js",
+    "guilds": "node scripts/launch.js scripts/guilds.js",
+    "rolecheck": "node scripts/launch.js scripts/rolecheck.js",
+    "structurecheck": "node scripts/launch.js scripts/structureCheck.js",
+    "aigen": "node scripts/launch.js scripts/aiGenTest.js"
+  },
+  "dependencies": {
+    "@discordjs/voice": "^0.19.2",
+    "axios": "^1.7.7",
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.5",
+    "tweetnacl": "^1.0.3"
+  }
+}
