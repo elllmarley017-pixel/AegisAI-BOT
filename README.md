@@ -1,0 +1,2 @@
+# AegisAI-BOT
+Discord Bot
